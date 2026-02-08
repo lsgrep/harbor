@@ -1,6 +1,6 @@
 .PHONY: init plan apply destroy fmt validate list-blueprints list-bundles ssh
 
-REGION ?= ap-southeast-1
+REGION ?= ap-northeast-1
 
 # --- Terraform commands ---
 
@@ -50,7 +50,18 @@ list-static-ips:
 		--output table
 
 # --- SSH shortcut ---
-# Usage: make ssh INSTANCE=app-1
-INSTANCE ?= app-1
+# Usage: make ssh <instance>, e.g. make ssh openclaw
 ssh:
-	@terraform output -json ssh_commands | jq -r '.["$(INSTANCE)"]' | sh
+	@instance="$(filter-out $@,$(MAKECMDGOALS))"; \
+	if [ -z "$$instance" ]; then \
+		echo "Usage: make ssh <instance>"; \
+		echo "Available instances:"; \
+		terraform output -json ssh_commands | jq -r 'keys[]'; \
+	else \
+		cmd=$$(terraform output -json ssh_commands | jq -r ".[\"$$instance\"]"); \
+		exec $$cmd; \
+	fi
+
+# Catch instance name argument so make doesn't error
+%:
+	@:

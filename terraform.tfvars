@@ -27,6 +27,15 @@ instances = {
     static_ip         = false  # Already configured in AWS, not managed by Terraform
     tags              = {}
   }
+
+  openclaw = {
+    name              = "openclaw"
+    blueprint_id      = "ubuntu_24_04"
+    bundle_id         = "small_3_0"
+    availability_zone = "a"
+    static_ip         = true
+    tags              = { Role = "openclaw" }
+  }
 }
 
 # -----------------------------------------------------------------------------

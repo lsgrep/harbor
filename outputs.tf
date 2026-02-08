@@ -36,8 +36,8 @@ output "ssh_commands" {
   description = "SSH commands to connect to each instance"
   value = {
     for k, v in aws_lightsail_instance.this : k => join(" ", [
-      "ssh",
-      "-i keys/${var.project}-${var.environment}.pem",
+      "ssh -t",
+      "-i ${var.create_key_pair ? "keys/${var.project}-${var.environment}.pem" : "~/.ssh/${var.existing_key_pair_name}"}",
       "${v.username}@${try(aws_lightsail_static_ip.this[k].ip_address, v.public_ip_address)}"
     ])
   }
