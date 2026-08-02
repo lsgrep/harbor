@@ -13,8 +13,11 @@ override.tf.json
 .terraformrc
 terraform.rc
 
+# Secrets
+.env
+
 # SSH keys
-keys/*.pem
+**/keys/*.pem
 
 # OS
 .DS_Store

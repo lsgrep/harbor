@@ -14,9 +14,15 @@ variable "environment" {
 }
 
 variable "region" {
-  description = "AWS region"
+  description = "AWS region (primary)"
   type        = string
   default     = "ap-southeast-1"
+}
+
+variable "us_region" {
+  description = "US AWS region"
+  type        = string
+  default     = "us-east-1"
 }
 
 # -----------------------------------------------------------------------------
@@ -37,15 +43,34 @@ variable "instances" {
   EOT
 
   type = map(object({
-    blueprint_id      = string
-    bundle_id         = string
-    availability_zone = optional(string, "a")
-    static_ip         = optional(bool, true)
-    name              = optional(string, "")
-    static_ip_name    = optional(string, "")
-    user_data         = optional(string, "")
-    tags              = optional(map(string), {})
+    blueprint_id       = string
+    bundle_id          = string
+    availability_zone  = optional(string, "a")
+    static_ip          = optional(bool, true)
+    name               = optional(string, "")
+    static_ip_name     = optional(string, "")
+    user_data          = optional(string, "")
+    user_data_template = optional(string, "")
+    tags               = optional(map(string), {})
   }))
+}
+
+variable "us_instances" {
+  description = "Map of Lightsail instances to create in the US region (same schema as instances)"
+
+  type = map(object({
+    blueprint_id       = string
+    bundle_id          = string
+    availability_zone  = optional(string, "a")
+    static_ip          = optional(bool, true)
+    name               = optional(string, "")
+    static_ip_name     = optional(string, "")
+    user_data          = optional(string, "")
+    user_data_template = optional(string, "")
+    tags               = optional(map(string), {})
+  }))
+
+  default = {}
 }
 
 # -----------------------------------------------------------------------------
@@ -105,9 +130,52 @@ variable "existing_key_pair_name" {
   default     = ""
 }
 
+variable "us_key_pair_public_key" {
+  description = "Public key to create a Lightsail key pair in the US region (required when us_instances is non-empty and create_key_pair = false)"
+  type        = string
+  default     = ""
+}
+
 # -----------------------------------------------------------------------------
 # DNS (optional)
 # -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+# Database (optional)
+# -----------------------------------------------------------------------------
+variable "database" {
+  description = <<-EOT
+    Lightsail managed PostgreSQL database configuration.
+      - create:               Set to true to provision the database
+      - name:                 Custom resource name (defaults to <project>-<env>-db)
+      - master_database_name: Name of the initial database
+      - master_username:      Master username
+      - availability_zone:    AZ suffix (e.g. "a") — appended to region
+      - publicly_accessible:  Expose the database endpoint publicly
+      - skip_final_snapshot:  Skip snapshot on destroy (safe for dev)
+      - apply_immediately:    Apply changes immediately instead of next window
+  EOT
+
+  type = object({
+    create               = optional(bool, false)
+    name                 = optional(string, "")
+    master_database_name = optional(string, "app")
+    master_username      = optional(string, "postgres")
+    availability_zone    = optional(string, "a")
+    publicly_accessible  = optional(bool, false)
+    skip_final_snapshot  = optional(bool, true)
+    apply_immediately    = optional(bool, true)
+  })
+
+  default = {}
+}
+
+variable "database_password" {
+  description = "Master password for the Lightsail database. Set via TF_VAR_database_password env var."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "domain_name" {
   description = "Domain name to create a Lightsail DNS zone for (leave empty to skip)"
   type        = string

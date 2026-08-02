@@ -1,106 +1,120 @@
-# Terraform AWS Lightsail
+# Babylon — Multi-Cloud Terraform
 
-Manage Lightsail VMs, static IPs, firewall rules, and DNS — all from your terminal.
+Personal infrastructure across AWS (Lightsail) and GCP, one directory per cloud
+with independent state.
 
 ## Prerequisites
 
 - [Terraform](https://developer.hashicorp.com/terraform/install) >= 1.5
 - [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html) configured (`aws configure`)
+- [gcloud CLI](https://cloud.google.com/sdk/docs/install) authenticated (`gcloud auth application-default login`)
 - `jq` (for the SSH shortcut in the Makefile)
-
-## Quick Start
-
-```bash
-# 1. Edit terraform.tfvars to match your needs
-vim terraform.tfvars
-
-# 2. Initialize & apply
-make init
-make plan    # review what will be created
-make apply   # create resources
-
-# 3. SSH into your instance
-make ssh INSTANCE=app-1
-# or manually:
-ssh -i keys/yusup-lab-dev.pem ubuntu@<static-ip>
-```
 
 ## Project Structure
 
 ```
 .
-├── versions.tf          # Terraform + provider versions
-├── provider.tf          # AWS provider config + default tags
-├── variables.tf         # All input variable definitions
-├── main.tf              # Core resources (instances, IPs, firewall, DNS)
-├── outputs.tf           # Instance details, IPs, SSH commands
-├── terraform.tfvars     # Your configuration (edit this)
-├── Makefile             # Convenience commands
-├── .gitignore
-└── keys/                # Generated SSH keys (git-ignored)
+├── aws/                 # AWS Lightsail stack (own state)
+│   ├── versions.tf      # Terraform + provider versions
+│   ├── provider.tf      # AWS provider config + default tags
+│   ├── variables.tf     # All input variable definitions
+│   ├── main.tf          # Core resources (instances, IPs, firewall, DNS)
+│   ├── outputs.tf       # Instance details, IPs, SSH commands
+│   ├── terraform.tfvars # Your configuration (edit this)
+│   ├── scripts/         # user_data templates and helpers
+│   └── keys/            # Generated SSH keys (git-ignored)
+├── gcp/                 # GCP stack (own state)
+│   ├── versions.tf
+│   ├── provider.tf      # google provider, one alias per project
+│   ├── variables.tf
+│   └── main.tf          # Resources (empty until imported/created)
+└── Makefile             # aws-* / gcp-* commands
+```
+
+## Quick Start
+
+```bash
+# AWS
+vim aws/terraform.tfvars
+make aws-init
+make aws-plan     # review what will change
+make aws-apply
+
+# GCP
+make gcp-init
+make gcp-plan
+make gcp-apply
+
+# SSH into any instance, either cloud (run bare to list names)
+make ssh          # lists: db, overlay, ubuntu-1, gcp-overlay, sandbox
+make ssh db
+make ssh gcp-overlay
 ```
 
 ## Common Operations
 
 ```bash
-# List available OS images
+# List available OS images / instance sizes (Lightsail)
 make list-blueprints
-
-# List available instance sizes + pricing
 make list-bundles
 
-# Check running instances
+# Check running instances and static IPs
 make list-instances
-
-# Check static IP allocations
 make list-static-ips
 
-# Format code
+# Format and validate both stacks
 make fmt
+make validate
 
-# Tear down everything
-make destroy
+# Tear down one cloud
+make aws-destroy
+make gcp-destroy
 ```
 
-## Adding Instances
+## Adding Lightsail Instances
 
-Add entries to the `instances` map in `terraform.tfvars`:
+Add entries to the `instances` map in `aws/terraform.tfvars`:
 
 ```hcl
 instances = {
   app-1 = {
-    blueprint_id      = "ubuntu_22_04"
+    blueprint_id      = "ubuntu_24_04"
     bundle_id         = "small_3_0"
     availability_zone = "a"
     static_ip         = true
     tags              = { Role = "app" }
   }
-  worker = {
-    blueprint_id      = "amazon_linux_2023"
-    bundle_id         = "medium_3_0"
-    availability_zone = "b"
-    static_ip         = false
-    user_data         = <<-EOF
-      #!/bin/bash
-      yum install -y docker && systemctl enable --now docker
-    EOF
-    tags              = { Role = "worker" }
-  }
 }
 ```
 
-Then run `make plan && make apply`.
+Then run `make aws-plan && make aws-apply`.
+
+Note: `user_data` only runs at instance creation. The instance resources use
+`ignore_changes = [user_data]`, so editing user_data later will not force a
+replacement of a live instance.
+
+## Adding GCP Resources
+
+Declare the resource in `gcp/main.tf`, then either apply (new resources) or
+import (existing ones):
+
+```bash
+terraform -chdir=gcp import google_storage_bucket.foo <project>/<bucket-name>
+```
+
+The default provider targets `nodal-formula-457017-p9`; the
+`google.abiding_sunset` alias targets `abiding-sunset-457809-q0`.
 
 ## Per-Instance Firewall Rules
 
-The current setup applies the same firewall rules to all instances. If you need
-per-instance rules, change `firewall_rules` from a global variable to a field
-inside each instance object in `variables.tf`.
+The current setup applies the same firewall rules to all Lightsail instances.
+If you need per-instance rules, change `firewall_rules` from a global variable
+to a field inside each instance object in `aws/variables.tf`.
 
 ## Remote State
 
-For team use, uncomment the S3 backend block in `versions.tf` and create the
-bucket + DynamoDB table first:
+For team use, uncomment the S3 backend block in `aws/versions.tf` and create
+the bucket + DynamoDB table first:
 
 ```bash
 aws s3api create-bucket \

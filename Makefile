@@ -1,29 +1,48 @@
-.PHONY: init plan apply destroy fmt validate list-blueprints list-bundles ssh
+.PHONY: fmt validate aws-init aws-plan aws-apply aws-destroy gcp-init gcp-plan gcp-apply gcp-destroy list-blueprints list-bundles list-instances list-static-ips ssh
 
 REGION ?= ap-northeast-1
 
-# --- Terraform commands ---
+ifneq (,$(wildcard .env))
+  include .env
+  export
+endif
 
-init:
-	terraform init
+# --- AWS (aws/) ---
 
-plan:
-	terraform plan
+aws-init:
+	terraform -chdir=aws init
 
-apply:
-	terraform apply
+aws-plan:
+	terraform -chdir=aws plan
 
-destroy:
-	terraform destroy
+aws-apply:
+	terraform -chdir=aws apply
+
+aws-destroy:
+	terraform -chdir=aws destroy
+
+# --- GCP (gcp/) ---
+
+gcp-init:
+	terraform -chdir=gcp init
+
+gcp-plan:
+	terraform -chdir=gcp plan
+
+gcp-apply:
+	terraform -chdir=gcp apply
+
+gcp-destroy:
+	terraform -chdir=gcp destroy
+
+# --- Both clouds ---
 
 fmt:
 	terraform fmt -recursive
 
 validate:
-	terraform validate
-
-refresh:
-	terraform refresh
+	terraform -chdir=aws validate
+	terraform -chdir=gcp validate
 
 # --- AWS Lightsail helpers ---
 
@@ -50,15 +69,26 @@ list-static-ips:
 		--output table
 
 # --- SSH shortcut ---
-# Usage: make ssh <instance>, e.g. make ssh openclaw
+# Usage: make ssh <instance>, e.g. make ssh db / make ssh sandbox
+# Merges ssh_commands from both clouds (GCP keys are namespaced, e.g. gcp-overlay)
 ssh:
 	@instance="$(filter-out $@,$(MAKECMDGOALS))"; \
+	aws_cmds=$$(terraform -chdir=aws output -json ssh_commands 2>/dev/null || echo '{}'); \
+	gcp_cmds=$$(terraform -chdir=gcp output -json ssh_commands 2>/dev/null || echo '{}'); \
+	all=$$(jq -n --argjson a "$$aws_cmds" --argjson g "$$gcp_cmds" '$$a + $$g'); \
 	if [ -z "$$instance" ]; then \
 		echo "Usage: make ssh <instance>"; \
 		echo "Available instances:"; \
-		terraform output -json ssh_commands | jq -r 'keys[]'; \
+		echo "$$all" | jq -r 'keys[]'; \
 	else \
-		cmd=$$(terraform output -json ssh_commands | jq -r ".[\"$$instance\"]"); \
+		cmd=$$(echo "$$all" | jq -r ".[\"$$instance\"] // empty"); \
+		if [ -z "$$cmd" ]; then \
+			echo "Unknown instance: $$instance"; \
+			echo "Available instances:"; \
+			echo "$$all" | jq -r 'keys[]'; \
+			exit 1; \
+		fi; \
+		echo "$$cmd"; \
 		exec $$cmd; \
 	fi
 
