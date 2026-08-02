@@ -43,7 +43,7 @@ resource "aws_lightsail_instance" "this" {
   key_pair_name     = var.create_key_pair ? aws_lightsail_key_pair.this[0].name : var.existing_key_pair_name
   user_data = (
     each.value.user_data_template != ""
-    ? templatefile("${path.module}/${each.value.user_data_template}", { db_password = var.database_password })
+    ? templatefile("${path.module}/${each.value.user_data_template}", { db_password = var.database_password, temporal_password = var.temporal_password })
     : each.value.user_data != "" ? each.value.user_data : null
   )
   ip_address_type = "dualstack"
@@ -128,7 +128,7 @@ resource "aws_lightsail_instance" "us" {
   key_pair_name     = var.create_key_pair ? aws_lightsail_key_pair.this[0].name : (length(aws_lightsail_key_pair.us) > 0 ? aws_lightsail_key_pair.us[0].name : var.existing_key_pair_name)
   user_data = (
     each.value.user_data_template != ""
-    ? templatefile("${path.module}/${each.value.user_data_template}", { db_password = var.database_password })
+    ? templatefile("${path.module}/${each.value.user_data_template}", { db_password = var.database_password, temporal_password = var.temporal_password })
     : each.value.user_data != "" ? each.value.user_data : null
   )
   ip_address_type = "dualstack"

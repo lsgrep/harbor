@@ -176,6 +176,13 @@ variable "database_password" {
   default     = ""
 }
 
+variable "temporal_password" {
+  description = "Password for the temporal PostgreSQL user. Set via TF_VAR_temporal_password env var."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "domain_name" {
   description = "Domain name to create a Lightsail DNS zone for (leave empty to skip)"
   type        = string
