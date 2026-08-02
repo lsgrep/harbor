@@ -169,7 +169,8 @@ resource "google_compute_instance" "sandbox" {
 
   network_interface {
     subnetwork = google_compute_subnetwork.sandbox_tokyo.id
-    # Ephemeral public IP for provisioning; drop with the egress lock flip.
+    # Ephemeral public IP retained for administration; the post-bake firewall
+    # blocks host-initiated egress without disrupting stateful SSH responses.
     access_config {}
   }
 

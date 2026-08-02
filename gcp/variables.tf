@@ -25,7 +25,7 @@ variable "overlay_region" {
 variable "sandbox_egress_locked" {
   description = "Deny all egress from sandbox hosts (flip on after the host is baked)"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "ssh_public_key" {
