@@ -61,6 +61,11 @@ and read-only by default. Other AWS databases and Temporal were not changed.
 - Deployment changes are in Overlay commits `5514db1e` and `27a73f47`: certificate
   mounts, private hostname mappings, legacy DB settings, migration-job TLS,
   config examples, and regression checks. User's unrelated work was preserved.
+- The final automated [web deployment](https://github.com/lsgrep/overlay.one/actions/runs/34703833933)
+  and [agent deployment](https://github.com/lsgrep/overlay.one/actions/runs/34704009463)
+  both passed. The agent's one-off migration runner successfully used the new
+  TLS mount/hostname configuration, and its live database-backed HTTP checks
+  passed again after restart.
 - AWS is stale after new GCP writes. Roll back only after draining GCP writers
   and reconciling/copying those writes; never simply switch old DSNs back.
 - Old local AWS DSNs are fenced too. Development requires explicit private
