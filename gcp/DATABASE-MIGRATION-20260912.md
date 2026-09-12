@@ -2,8 +2,16 @@
 
 Production moved from the AWS Lightsail `db` host to the GCP `overlay-db` VM
 at `10.10.2.2` in Tokyo. Both web and agent use `overlay-db` with verified TLS.
-The source `overlay` database remains intact but fenced against remote clients
-and read-only by default. Other AWS databases and Temporal were not changed.
+At cutover, the source `overlay` database was retained, fenced against remote
+clients, and read-only by default. Other AWS databases and Temporal were not
+changed during migration.
+
+**Subsequent retirement (September 13, Singapore):** the user then authorized
+retiring the old AWS DB / Temporal resources. The complete, cleanly stopped
+source was snapshotted before deleting the VM and releasing its static IP.
+See the [retirement and recovery record](../aws/DB-RETIREMENT-20260913.md).
+AWS paths below are now historical paths inside that retained snapshot, not
+an accessible host. Production remains on GCP.
 
 ## Integrity and cutover evidence
 

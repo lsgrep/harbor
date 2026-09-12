@@ -29,16 +29,8 @@ instances = {
     tags              = {}
   }
 
-  db = {
-    name               = "db"
-    blueprint_id       = "ubuntu_24_04"
-    bundle_id          = "large_3_0" # 8 GB RAM, 2 vCPU, 160 GB SSD
-    availability_zone  = "a"
-    static_ip          = true
-    tags               = { purpose = "database" }
-    user_data_template = "scripts/db-init.sh.tpl"
-  }
-
+  # The former db / Temporal host was retired after the GCP cutover.
+  # Recovery details: DB-RETIREMENT-20260913.md. Do not recreate it here.
 }
 
 # -----------------------------------------------------------------------------

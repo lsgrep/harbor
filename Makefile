@@ -69,7 +69,7 @@ list-static-ips:
 		--output table
 
 # --- SSH shortcut ---
-# Usage: make ssh <instance>, e.g. make ssh db / make ssh sandbox
+# Usage: make ssh <instance>, e.g. make ssh gcp-db / make ssh sandbox
 # Merges ssh_commands from both clouds (GCP keys are namespaced, e.g. gcp-overlay)
 ssh:
 	@instance="$(filter-out $@,$(MAKECMDGOALS))"; \

@@ -46,8 +46,8 @@ make gcp-plan
 make gcp-apply
 
 # SSH into any instance, either cloud (run bare to list names)
-make ssh          # lists: db, overlay, ubuntu-1, gcp-overlay, sandbox
-make ssh db
+make ssh          # lists: overlay, ubuntu-1, gcp-overlay, gcp-db, sandbox
+make ssh gcp-db
 make ssh gcp-overlay
 ```
 
@@ -108,6 +108,10 @@ The default provider targets `nodal-formula-457017-p9`; the
 The dedicated Overlay PostgreSQL VM is defined in `gcp/database.tf`.
 See [database provisioning and migration gates](gcp/DATABASE.md). Use
 `make ssh gcp-db` to reach it through the existing Overlay app VM.
+
+The former AWS `db` / Temporal host was retired following the GCP cutover.
+See the [retirement and recovery record](aws/DB-RETIREMENT-20260913.md).
+Other AWS machines and the ECR deployment registries are outside that retirement.
 
 ## Per-Instance Firewall Rules
 

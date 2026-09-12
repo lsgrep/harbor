@@ -8,6 +8,11 @@ AWS database. Provisioning and production cutover are separate operations.
 [migration and recovery verification](DATABASE-MIGRATION-20260912.md). The
 provisioning instructions below remain the bootstrap/migration runbook.
 
+The old AWS host was subsequently retired with separate user authorization.
+Its full disk is retained as a manual recovery snapshot; the old VM/IP and
+app-to-AWS WireGuard tunnel are no longer operational. See the
+[AWS retirement record](../aws/DB-RETIREMENT-20260913.md).
+
 ## Topology
 
 - Project: `nodal-formula-457017-p9`, zone: `asia-northeast1-a`.
@@ -72,12 +77,14 @@ Do not use it for subsequent updates: review those separately. Terraform
 completion alone does not prove bootstrap success; check the service,
 container health, extensions, private TLS connectivity, and reboot persistence.
 
-## Migration gates (not performed by Terraform)
+## Historical migration gates (not performed by Terraform)
 
-The source is the AWS `overlay` database (~1.3 GiB / 35 tables at inspection).
-The same AWS host also has `app`, `temporal`, and `temporal_visibility`; do not
-copy, stop, or delete those services as part of Overlay's migration. Supabase
-authentication/billing and R2 blobs remain where they are.
+The source was the AWS `overlay` database (~1.3 GiB / 35 tables at inspection).
+The same AWS host also had `app`, `temporal`, and `temporal_visibility`; these
+were not copied, stopped, or deleted during the migration itself. Their later
+retirement and snapshot retention are documented separately above. Supabase
+authentication/billing and R2 blobs remain where they are. These gates record
+the original migration procedure; do not try to reconnect to the retired IP.
 
 1. Capture a consistent `pg_dump` using the pinned PostgreSQL 16 image;
    encrypt transfers and store the archive with restrictive permissions.
