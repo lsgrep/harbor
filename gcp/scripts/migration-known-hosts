@@ -1,0 +1,3 @@
+# Audited host keys for the 2026-09-12 Overlay DB migration relay.
+18.179.148.35 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPmzyaG3vecWKtAi1sE/cY0l3UlO4wHVpSxnzexmGklh
+10.10.2.2 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDLgC94CQ/l8wBNxH1L9Tvn96zoa+srdsTmEzXFo2q5s

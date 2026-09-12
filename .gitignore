@@ -23,6 +23,10 @@ terraform.rc
 .DS_Store
 Thumbs.db
 
+# Python operational helpers
+__pycache__/
+*.pyc
+
 # IDE
 .idea/
 .vscode/

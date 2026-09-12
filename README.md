@@ -105,6 +105,10 @@ terraform -chdir=gcp import google_storage_bucket.foo <project>/<bucket-name>
 The default provider targets `nodal-formula-457017-p9`; the
 `google.abiding_sunset` alias targets `abiding-sunset-457809-q0`.
 
+The dedicated Overlay PostgreSQL VM is defined in `gcp/database.tf`.
+See [database provisioning and migration gates](gcp/DATABASE.md). Use
+`make ssh gcp-db` to reach it through the existing Overlay app VM.
+
 ## Per-Instance Firewall Rules
 
 The current setup applies the same firewall rules to all Lightsail instances.
