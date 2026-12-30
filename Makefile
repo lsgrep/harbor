@@ -1,4 +1,4 @@
-.PHONY: fmt validate aws-init aws-plan aws-apply aws-destroy gcp-init gcp-plan gcp-apply gcp-destroy list-blueprints list-bundles list-instances list-static-ips ssh
+.PHONY: fmt validate test lint aws-init aws-plan aws-apply aws-destroy gcp-init gcp-plan gcp-apply gcp-destroy list-blueprints list-bundles list-instances list-static-ips ssh
 
 REGION ?= ap-northeast-1
 
@@ -43,6 +43,16 @@ fmt:
 validate:
 	terraform -chdir=aws validate
 	terraform -chdir=gcp validate
+
+# Offline checks: no cloud credentials or Terraform state needed
+test:
+	node --test aws/scripts/*.test.mjs gcp/scripts/*.test.mjs
+	python3 -m unittest discover -s gcp/scripts -p 'test_*.py'
+	bash -n gcp/scripts/database-init.sh.tpl
+
+lint:
+	terraform fmt -check -recursive
+	shellcheck --severity=error aws/scripts/*.sh gcp/scripts/*.sh
 
 # --- AWS Lightsail helpers ---
 
@@ -92,6 +102,9 @@ ssh:
 		exec $$cmd; \
 	fi
 
-# Catch instance name argument so make doesn't error
+# Accept the instance name as an extra goal, but only for `make ssh`.
+# Other unknown targets must fail.
+ifeq (ssh,$(firstword $(MAKECMDGOALS)))
 %:
 	@:
+endif

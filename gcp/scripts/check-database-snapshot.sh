@@ -10,8 +10,8 @@ test "$(id -u)" = 0
 test -b "$device"
 test "$(readlink -f "$device")" != "$(readlink -f /dev/disk/by-id/google-overlay-db-data)"
 test "$(blkid -s TYPE -o value "$device")" = ext4
-! mountpoint -q "$mount_dir"
-! docker container inspect "$container" >/dev/null 2>&1
+if mountpoint -q "$mount_dir"; then exit 1; fi
+if docker container inspect "$container" >/dev/null 2>&1; then exit 1; fi
 install -d -m 0700 "$mount_dir"
 mount -o nodev,nosuid "$device" "$mount_dir"
 test "$(cat "$mount_dir/data/PG_VERSION")" = 16
