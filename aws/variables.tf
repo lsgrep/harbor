@@ -56,7 +56,7 @@ variable "instances" {
 }
 
 variable "us_instances" {
-  description = "Map of Lightsail instances to create in the US region (same schema as instances)"
+  description = "Map of Lightsail instances to create in the US region (optional per-instance firewall rules)"
 
   type = map(object({
     blueprint_id       = string
@@ -68,6 +68,12 @@ variable "us_instances" {
     user_data          = optional(string, "")
     user_data_template = optional(string, "")
     tags               = optional(map(string), {})
+    firewall_rules = optional(list(object({
+      from_port = number
+      to_port   = number
+      protocol  = string
+      cidrs     = list(string)
+    })))
   }))
 
   default = {}
@@ -76,9 +82,15 @@ variable "us_instances" {
 # -----------------------------------------------------------------------------
 # Firewall / Ports
 # -----------------------------------------------------------------------------
+variable "us_ssh_cidrs" {
+  description = "Operator IPv4 CIDRs for SSH, keyed by US instance with custom firewall rules"
+  type        = map(list(string))
+  default     = {}
+}
+
 variable "firewall_rules" {
   description = <<-EOT
-    List of firewall rules applied to ALL instances.
+    Default firewall rules. US instances may override this list.
     Each rule:
       - from_port: Start port
       - to_port:   End port

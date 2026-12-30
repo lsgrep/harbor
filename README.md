@@ -155,9 +155,21 @@ Other AWS machines and the ECR deployment registries are outside that retirement
 
 ## Per-Instance Firewall Rules
 
-The current setup applies the same firewall rules to all Lightsail instances.
-If you need per-instance rules, change `firewall_rules` from a global variable
-to a field inside each instance object in `aws/variables.tf`.
+US Lightsail instances can set `firewall_rules` in their `us_instances` entry
+to replace the global list. The standby relay in `us-east-1a` opens only TCP
+80 and 443 for HTTP and HTTPS, and UDP 8443 for WebTransport.
+
+For SSH on instances with custom rules, set the operator address in the
+ignored file `aws/operator.auto.tfvars`. Replace the example address with
+your public IPv4 address before planning.
+
+```hcl
+us_ssh_cidrs = { rodeo-relay-us = ["192.0.2.1/32"] }
+```
+
+Without this entry the relay has no SSH ingress. Use `make ssh rodeo-relay-us`
+to connect after applying the rule. The relay's DNS-only A record should
+match the address in `terraform -chdir=aws output -json static_ips`.
 
 ## Terraform Remote State on S3
 

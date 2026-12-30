@@ -153,7 +153,20 @@ resource "aws_lightsail_instance_public_ports" "us" {
   instance_name = aws_lightsail_instance.us[each.key].name
 
   dynamic "port_info" {
-    for_each = var.firewall_rules
+    for_each = [
+      for name, cidrs in var.us_ssh_cidrs : cidrs
+      if name == each.key && each.value.firewall_rules != null && length(cidrs) > 0
+    ]
+    content {
+      from_port = 22
+      to_port   = 22
+      protocol  = "tcp"
+      cidrs     = port_info.value
+    }
+  }
+
+  dynamic "port_info" {
+    for_each = coalesce(each.value.firewall_rules, var.firewall_rules)
     content {
       from_port = port_info.value.from_port
       to_port   = port_info.value.to_port
